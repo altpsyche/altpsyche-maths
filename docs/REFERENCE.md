@@ -1575,6 +1575,13 @@ picture in a recording and a picture on a card are the same picture.
   when it turns a frame down, and the `device` to draw with where the caller already holds one. Left
   out, and where the backend is not WebGL 2, the surface asks for a device itself and destroys it on
   `dispose`. `onLost` is called once when the card goes, with a `GpuLoss`, and never after `dispose`.
+  `pixelsOnly` states that the surface is only read, through `pixelsGpu` or `painterGpu`, so nothing
+  is drawn on its canvas. Left out, every frame is drawn on the canvas, which is what a canvas shown
+  on a page needs: `paintGpu` on a `pixelsOnly` surface leaves the canvas blank. A browser whose
+  WebGPU runs in software refuses a readback once the canvas has been drawn on, so there a surface
+  opened without the option cannot be read. Elsewhere it saves one copy a frame. The option exists from
+  `@altpsyche/engine` 0.9.0. An older engine ignores it: on WebGPU it draws on a canvas that is in
+  the document and leaves any other canvas alone, and on WebGL 2 it draws on every canvas.
 - `GpuCanvas` — a canvas named by the parts a renderer reads, its `width`, its `height` and its
   `getContext`, so this package declares no browser library. Its optional `addEventListener` and
   `removeEventListener` are where a WebGL 2 surface hears `webglcontextlost`, whose default it

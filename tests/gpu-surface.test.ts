@@ -8,7 +8,7 @@ import type { GpuCanvas, GpuDevice, Mark } from '@altpsyche/maths';
  */
 
 const engine = vi.hoisted(() => ({
-  opened: [] as { backend?: string; device?: unknown }[],
+  opened: [] as { backend?: string; device?: unknown; pixelsOnly?: boolean }[],
   draws: 0,
   disposed: 0,
   requested: [] as unknown[],
@@ -127,6 +127,21 @@ describe('gpuSurface and its device', () => {
     expect(surface?.device).toBeUndefined();
     expect(paintGpu(surface!, [square], straight).refused).toEqual([]);
     expect(engine.draws).toBe(1);
+  });
+});
+
+describe('a surface that is only read', () => {
+  it('opens the renderer with pixelsOnly where the caller says so, on either backend', async () => {
+    await gpuSurface(canvas(), { device: card(), pixelsOnly: true });
+    await gpuSurface(canvas(), { backend: 'webgl2', pixelsOnly: true });
+    expect(engine.opened.map((options) => options.pixelsOnly)).toEqual([true, true]);
+  });
+
+  it('never names pixelsOnly where the caller leaves it out or says false, so the canvas is drawn on', async () => {
+    await gpuSurface(canvas());
+    await gpuSurface(canvas(), { device: card(), pixelsOnly: false });
+    expect(engine.opened).toHaveLength(2);
+    for (const options of engine.opened) expect(options).not.toHaveProperty('pixelsOnly');
   });
 });
 

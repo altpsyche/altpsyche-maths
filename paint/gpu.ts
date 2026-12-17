@@ -83,6 +83,10 @@ export interface GpuSurfaceOptions {
   /** What to call, once, when the card goes. A lost surface draws nothing and
    * both painting calls return every mark's id as refused. */
   readonly onLost?: (reason: GpuLoss) => void;
+  /** Whether the surface is only read, through `pixelsGpu` or `painterGpu`. Where
+   * it is, nothing is drawn on the canvas and `paintGpu` leaves it blank. Left out,
+   * every frame is drawn on the canvas. An engine older than 0.9.0 ignores it. */
+  readonly pixelsOnly?: boolean;
 }
 
 /** A card with a renderer on it, ready to draw a figure's marks. */
@@ -162,6 +166,8 @@ export async function gpuSurface(
   const opened = await engine.openRenderer(canvas as unknown as EngineCanvas, empty, {
     ...(backend ? { backend } : {}),
     ...(device ? { device: device as EngineDevice } : {}),
+    // Spread: an engine older than 0.9.0 declares no such option, and a spread is not checked for one.
+    ...(options.pixelsOnly ? { pixelsOnly: true } : {}),
     onRefused: options.onRefused,
   });
   if ('refusal' in opened) {
