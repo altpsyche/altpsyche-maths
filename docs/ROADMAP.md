@@ -1858,6 +1858,19 @@ the site's own tree answers and no workflow here can.
 
 ## Found while working, not yet queued
 
+- **A surface that is only read does not say so, and engine 0.9.0 asks it to.** That release draws on
+  every canvas unless the renderer is opened with `pixelsOnly`, where 0.8.0 left a canvas outside the
+  document alone. `gpuSurface` does not pass it. A browser whose WebGPU runs in software refuses a
+  readback once its canvas has been drawn on, so `pixelsGpu`, and a recording through `painterGpu`,
+  should fail there. Found on 2026-12-17 at the 4.0.1 cut. It was measured on the site's own shaders,
+  where every WebGPU row of its backend gate failed until the option was passed, and has not been run
+  through this package, whose recordings read WebGL 2. The site paints the frame on its canvas when the
+  card throws, read off its source and not run. On a real card what is lost is one copy a frame. **It
+  has to be an option on `GpuSurfaceOptions` and not always on**, since one surface serves `paintGpu`
+  too, whose picture is the canvas. That is a new option, so a minor bump, and the peer range may keep
+  0.7.0 and 0.8.0 as long as `gate:floor` still type-checks, since neither names the field. The
+  measurement is a figure recorded over WebGPU on the software renderer, failing before and complete
+  after.
 - **3.4.1 on npm carries 4.0.0 steps 1 to 5 under a patch number.** It was cut for the engine peer
   range from 0a8811e, which sits after those steps, so it exports `SpaceEntry`, `placeAt`, `inputAt`
   and `heldFrom` and reads format version 2 only. The site is its one consumer, installs it, commits
